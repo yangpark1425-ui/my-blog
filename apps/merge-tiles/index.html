@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f6f8f7" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#121618" media="(prefers-color-scheme: dark)">
+  <meta name="description" content="물웅덩이의 조약돌을 밀어 같은 숫자끼리 포개고, 반짝이는 진주를 만들어 보세요.">
+  <title>윤슬 조약돌</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="app">
+    <header class="app-header">
+      <div class="title-wrap">
+        <h1 class="title"><span class="title-mark" aria-hidden="true">◌</span> 윤슬 조약돌</h1>
+        <p class="subtitle">같은 돌을 포개 진주를 만들어요</p>
+      </div>
+      <button type="button" class="btn btn-new" id="new-game">
+        <span aria-hidden="true">↻</span> 새 물결
+      </button>
+    </header>
+
+    <main class="play">
+      <div class="board-wrap">
+        <div class="board" id="board" role="grid" aria-label="게임 보드" tabindex="0">
+          <!-- 빈 칸과 조약돌은 view.js가 채운다 -->
+        </div>
+
+        <div class="badge" id="badge" aria-hidden="true"></div>
+
+        <div class="overlay" id="overlay" hidden>
+          <div class="overlay-card" role="dialog" aria-modal="false" aria-labelledby="overlay-title">
+            <p class="overlay-title" id="overlay-title"></p>
+            <p class="overlay-text" id="overlay-text"></p>
+            <p class="overlay-best" id="overlay-best" hidden>새 최고 기록!</p>
+            <div class="overlay-actions" id="overlay-actions"></div>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <section class="shore" aria-label="점수">
+      <div class="shore-item">
+        <span class="shore-label">지금</span>
+        <span class="shore-value" id="score">0</span>
+        <span class="shore-gain" id="gain" aria-hidden="true"></span>
+      </div>
+      <div class="shore-divider" aria-hidden="true"></div>
+      <div class="shore-item">
+        <span class="shore-label">최고</span>
+        <span class="shore-value" id="best">0</span>
+      </div>
+    </section>
+
+    <p class="help">
+      <span aria-hidden="true">⌨</span> 방향키·WASD &nbsp;/&nbsp; <span aria-hidden="true">👆</span> 밀어서 이동<br>
+      <small>보드를 한 번 누르면 키보드로 조작할 수 있어요</small>
+    </p>
+
+    <p class="sr-only" id="live" aria-live="polite"></p>
+  </div>
+
+  <script type="module" src="main.js"></script>
+</body>
+</html>

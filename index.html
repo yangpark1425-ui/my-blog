@@ -6,43 +6,57 @@
   <meta name="description" content="마크다운으로 쓰는 개인 블로그">
   <title>나의 블로그</title>
   <script>
-    // 깜빡임 방지: 페이지가 그려지기 전에 테마를 먼저 적용
+    // 화면이 그려지기 전에 테마를 적용해 깜빡임을 막음
     (function () {
-      var theme = null;
-      try { theme = localStorage.getItem('theme'); } catch (e) {}
-      // 저장된 값이 없으면 기본 디자인(검은 배경 네온)으로 시작
-      if (theme !== 'light' && theme !== 'dark') theme = 'dark';
-      document.documentElement.dataset.theme = theme;
+      var t = null;
+      try { t = localStorage.getItem('theme'); } catch (e) {}
+      if (t !== 'light' && t !== 'dark') t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+      document.documentElement.dataset.theme = t;
     })();
   </script>
   <link rel="stylesheet" href="css/style.css">
   <script type="module" src="js/main.js"></script>
 </head>
 <body data-page="list">
+  <a class="skip-link" href="#main">본문으로 건너뛰기</a>
+
   <header class="site-header">
-    <div class="container">
-      <a class="site-title" href="index.html"><span class="site-title-mark" aria-hidden="true"></span>나의 블로그</a>
-      <button class="theme-toggle" type="button" aria-label="라이트 모드로 전환">☀</button>
+    <div class="container header-inner">
+      <a class="site-title" href="./">나의 블로그</a>
+      <button class="theme-toggle" type="button" aria-label="다크 모드로 전환"></button>
     </div>
   </header>
 
-  <main class="container">
-    <section class="hero" aria-labelledby="hero-title">
-      <p class="hero-eyebrow">Neon Notes</p>
-      <h1 class="hero-title" id="hero-title">생각과 배움을<br>기록합니다</h1>
-      <p class="hero-intro">마크다운으로 한 줄씩 쌓아 가는 작은 블로그입니다.</p>
+  <main id="main" class="container">
+    <section class="intro">
+      <h1>생각과 배움을 기록합니다</h1>
+      <p>마크다운으로 한 편씩 쌓아 가는 작은 블로그입니다.</p>
     </section>
 
-    <section aria-labelledby="list-heading">
-      <h2 class="section-heading" id="list-heading">글 목록 <span class="post-count" id="post-count"></span></h2>
-      <ul class="timeline" id="post-list">
-        <li class="status">글을 불러오는 중…</li>
-      </ul>
+    <section class="apps" aria-labelledby="apps-heading">
+      <h2 class="section-heading" id="apps-heading">미니 웹앱</h2>
+      <article class="app-card">
+        <div class="app-card-body">
+          <h3><a href="apps/merge-tiles/index.html">윤슬 조약돌</a></h3>
+          <p>방향키나 스와이프로 조약돌을 밀어 같은 숫자끼리 포개는 퍼즐. 1024 진주에 도전해 보세요.</p>
+          <a class="app-card-link" href="apps/merge-tiles/index.html" target="_blank" rel="noopener">새 창에서 크게 하기 ↗</a>
+        </div>
+        <div class="app-card-frame">
+          <iframe src="apps/merge-tiles/index.html" title="윤슬 조약돌 퍼즐 게임" loading="lazy" width="460" height="600"></iframe>
+        </div>
+      </article>
     </section>
+
+    <h2 class="section-heading">글</h2>
+    <div class="filter" id="filter" hidden></div>
+
+    <ul class="post-list" id="post-list" aria-live="polite">
+      <li class="status">글을 불러오는 중…</li>
+    </ul>
   </main>
 
   <footer class="site-footer">
-    <div class="container">© <span id="year"></span> 나의 블로그 · 마크다운으로 씁니다</div>
+    <div class="container">© <span data-year></span> 나의 블로그</div>
   </footer>
 </body>
 </html>
