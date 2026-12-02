@@ -9,9 +9,8 @@
     (function () {
       var theme = null;
       try { theme = localStorage.getItem('theme'); } catch (e) {}
-      if (theme !== 'light' && theme !== 'dark') {
-        theme = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
-      }
+      // 저장된 값이 없으면 기본 디자인(검은 배경 네온)으로 시작
+      if (theme !== 'light' && theme !== 'dark') theme = 'dark';
       document.documentElement.dataset.theme = theme;
     })();
   </script>
@@ -19,10 +18,13 @@
   <script type="module" src="js/main.js"></script>
 </head>
 <body data-page="post">
+  <!-- 읽은 정도를 보여주는 상단 막대 (장식용) -->
+  <div class="read-progress" id="read-progress" aria-hidden="true"></div>
+
   <header class="site-header">
     <div class="container">
-      <a class="site-title" href="index.html">나의 블로그</a>
-      <button class="theme-toggle" type="button" aria-label="다크 모드로 전환">☾</button>
+      <a class="site-title" href="index.html"><span class="site-title-mark" aria-hidden="true"></span>나의 블로그</a>
+      <button class="theme-toggle" type="button" aria-label="라이트 모드로 전환">☀</button>
     </div>
   </header>
 
@@ -34,7 +36,7 @@
   </main>
 
   <footer class="site-footer">
-    <div class="container">© <span id="year"></span> 나의 블로그</div>
+    <div class="container">© <span id="year"></span> 나의 블로그 · 마크다운으로 씁니다</div>
   </footer>
 </body>
 </html>

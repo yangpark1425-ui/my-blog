@@ -10,9 +10,8 @@
     (function () {
       var theme = null;
       try { theme = localStorage.getItem('theme'); } catch (e) {}
-      if (theme !== 'light' && theme !== 'dark') {
-        theme = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
-      }
+      // 저장된 값이 없으면 기본 디자인(검은 배경 네온)으로 시작
+      if (theme !== 'light' && theme !== 'dark') theme = 'dark';
       document.documentElement.dataset.theme = theme;
     })();
   </script>
@@ -22,21 +21,28 @@
 <body data-page="list">
   <header class="site-header">
     <div class="container">
-      <a class="site-title" href="index.html">나의 블로그</a>
-      <button class="theme-toggle" type="button" aria-label="다크 모드로 전환">☾</button>
+      <a class="site-title" href="index.html"><span class="site-title-mark" aria-hidden="true"></span>나의 블로그</a>
+      <button class="theme-toggle" type="button" aria-label="라이트 모드로 전환">☀</button>
     </div>
   </header>
 
   <main class="container">
-    <h1 class="page-heading">글 목록</h1>
-    <p class="page-intro">생각과 배움을 기록합니다.</p>
-    <ul class="post-list" id="post-list">
-      <li class="status">글을 불러오는 중…</li>
-    </ul>
+    <section class="hero" aria-labelledby="hero-title">
+      <p class="hero-eyebrow">Neon Notes</p>
+      <h1 class="hero-title" id="hero-title">생각과 배움을<br>기록합니다</h1>
+      <p class="hero-intro">마크다운으로 한 줄씩 쌓아 가는 작은 블로그입니다.</p>
+    </section>
+
+    <section aria-labelledby="list-heading">
+      <h2 class="section-heading" id="list-heading">글 목록 <span class="post-count" id="post-count"></span></h2>
+      <ul class="timeline" id="post-list">
+        <li class="status">글을 불러오는 중…</li>
+      </ul>
+    </section>
   </main>
 
   <footer class="site-footer">
-    <div class="container">© <span id="year"></span> 나의 블로그</div>
+    <div class="container">© <span id="year"></span> 나의 블로그 · 마크다운으로 씁니다</div>
   </footer>
 </body>
 </html>

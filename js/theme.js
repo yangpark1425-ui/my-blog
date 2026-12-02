@@ -1,17 +1,9 @@
 // 다크 모드 토글
 // 첫 테마 적용은 깜빡임을 막기 위해 각 HTML의 <head> 인라인 스크립트가 담당하고,
-// 이 파일은 토글 버튼과 시스템 설정 변경을 처리합니다.
+// 이 파일은 토글 버튼을 처리합니다.
+// 블로그 기본 디자인이 검은 배경 네온이므로, 저장된 값이 없으면 시스템 설정과 관계없이 다크로 시작합니다.
 
 const STORAGE_KEY = 'theme';
-const media = window.matchMedia('(prefers-color-scheme: dark)');
-
-function getSavedTheme() {
-  try {
-    return localStorage.getItem(STORAGE_KEY);
-  } catch {
-    return null;
-  }
-}
 
 function saveTheme(theme) {
   try {
@@ -22,7 +14,7 @@ function saveTheme(theme) {
 }
 
 function currentTheme() {
-  return document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light';
+  return document.documentElement.dataset.theme === 'light' ? 'light' : 'dark';
 }
 
 function applyTheme(theme, button) {
@@ -42,11 +34,5 @@ export function initTheme() {
     const next = currentTheme() === 'dark' ? 'light' : 'dark';
     saveTheme(next);
     applyTheme(next, button);
-  });
-
-  // 사용자가 직접 고른 적이 없으면 시스템 설정 변경을 따라감
-  media.addEventListener('change', (event) => {
-    if (getSavedTheme()) return;
-    applyTheme(event.matches ? 'dark' : 'light', button);
   });
 }

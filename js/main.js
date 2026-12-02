@@ -46,14 +46,26 @@ async function loadPost(slug) {
   };
 }
 
-function metaHTML(post) {
-  const date = post.date
-    ? `<time datetime="${escapeHTML(post.date)}">${escapeHTML(formatDate(post.date))}</time>`
-    : '';
-  const tags = post.tags.length
-    ? `<ul class="tag-list">${post.tags.map((tag) => `<li class="tag">${escapeHTML(tag)}</li>`).join('')}</ul>`
-    : '';
-  return `<div class="post-meta">${date}${tags}</div>`;
+function tagsHTML(tags) {
+  if (!tags.length) return '';
+  return `<ul class="tag-list">${tags.map((tag) => `<li class="tag">${escapeHTML(tag)}</li>`).join('')}</ul>`;
+}
+
+// 타임라인용 날짜: 큰 '일' + 작은 '연.월'
+function timelineDateHTML(value) {
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(value));
+  if (!match) return '<span class="post-date"></span>';
+  const [, year, month, day] = match;
+  return `
+    <time class="post-date" datetime="${escapeHTML(value)}">
+      <span class="post-date-day">${day}</span>
+      <span class="post-date-month">${year}.${month}</span>
+    </time>`;
+}
+
+// 한국어 기준 분당 약 500자로 읽는 시간을 어림잡음
+function readingMinutes(body) {
+  return Math.max(1, Math.round(body.replace(/\s+/g, '').length / 500));
 }
 
 // ===== 글 목록 =====
@@ -80,13 +92,19 @@ async function renderList() {
       return;
     }
 
+    const count = document.getElementById('post-count');
+    if (count) count.textContent = `(${posts.length})`;
+
     list.innerHTML = posts
       .map(
         (post) => `
         <li class="post-item">
-          <h2><a href="post.html?slug=${encodeURIComponent(post.slug)}">${escapeHTML(post.title)}</a></h2>
-          ${metaHTML(post)}
-          ${post.description ? `<p>${escapeHTML(post.description)}</p>` : ''}
+          ${timelineDateHTML(post.date)}
+          <div class="post-summary">
+            <h3><a href="post.html?slug=${encodeURIComponent(post.slug)}">${escapeHTML(post.title)}</a></h3>
+            ${post.description ? `<p>${escapeHTML(post.description)}</p>` : ''}
+            ${tagsHTML(post.tags)}
+          </div>
         </li>`,
       )
       .join('');
@@ -110,17 +128,45 @@ async function renderPost() {
   try {
     const post = await loadPost(slug);
     document.title = `${post.title} · ${SITE_NAME}`;
+    const date = post.date
+      ? `<time datetime="${escapeHTML(post.date)}">${escapeHTML(formatDate(post.date))}</time>`
+      : '';
     article.innerHTML = `
       <header class="post-header">
+        ${tagsHTML(post.tags)}
         <h1>${escapeHTML(post.title)}</h1>
-        ${metaHTML(post)}
+        <p class="post-meta">${date}<span>${readingMinutes(post.body)}분 읽기</span></p>
       </header>
       <div class="post-content">${toHTML(post.body)}</div>`;
+    initReadProgress();
   } catch (error) {
     console.error(error);
     article.innerHTML = '<p class="status">글을 찾을 수 없습니다.</p>';
     document.title = `글을 찾을 수 없음 · ${SITE_NAME}`;
   }
+}
+
+// ===== 읽기 진행 막대 =====
+function initReadProgress() {
+  const bar = document.getElementById('read-progress');
+  if (!bar) return;
+
+  let scheduled = false;
+  const update = () => {
+    scheduled = false;
+    const max = document.documentElement.scrollHeight - window.innerHeight;
+    const ratio = max > 0 ? Math.min(1, window.scrollY / max) : 1;
+    bar.style.transform = `scaleX(${ratio})`;
+  };
+  const schedule = () => {
+    if (scheduled) return;
+    scheduled = true;
+    requestAnimationFrame(update);
+  };
+
+  window.addEventListener('scroll', schedule, { passive: true });
+  window.addEventListener('resize', schedule);
+  update();
 }
 
 // ===== 시작 =====
