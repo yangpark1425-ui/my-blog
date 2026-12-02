@@ -10,7 +10,8 @@
   --font-sans: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard",
     "Noto Sans KR", "Malgun Gothic", "Segoe UI", sans-serif;
   --font-mono: ui-monospace, SFMono-Regular, Consolas, "D2Coding", Menlo, monospace;
-  --content-width: 70ch;
+  /* ch는 글자 크기에 따라 달라져 헤더·본문·푸터 폭이 어긋나므로 고정 폭을 씁니다 */
+  --content-width: 700px;
   color-scheme: light;
 }
 
@@ -67,7 +68,9 @@ a:hover {
   width: 100%;
   max-width: calc(var(--content-width) + 40px);
   margin: 0 auto;
-  padding: 0 20px;
+  /* 위아래 padding은 건드리지 않아야 main의 padding-top이 적용됩니다 */
+  padding-left: 20px;
+  padding-right: 20px;
 }
 
 /* ===== 헤더 / 푸터 ===== */
