@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#fcfcfb" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#151719" media="(prefers-color-scheme: dark)">
+  <meta name="description" content="16×16 칸에 콕콕 점을 찍어 작은 그림을 그리고, 선명한 PNG로 저장하세요.">
+  <title>콕콕 화판</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="app">
+    <header class="app-header">
+      <h1 class="title"><span class="title-mark" aria-hidden="true">▦</span> 콕콕 화판</h1>
+      <p class="subtitle">16×16 칸에 콕콕 점을 찍어 그려요</p>
+    </header>
+
+    <div class="toolbar" role="toolbar" aria-label="도구">
+      <div class="tool-group" role="group" aria-label="그리기 도구">
+        <button type="button" class="tool" data-tool="pen" aria-pressed="true" aria-label="펜 (B)" title="펜 (B)">
+          <span class="ico" aria-hidden="true">✎</span>
+        </button>
+        <button type="button" class="tool" data-tool="eraser" aria-pressed="false" aria-label="지우개 (E)" title="지우개 (E)">
+          <svg class="ico-svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 16l8-8 6 6-5 5H8z M9 19h11" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/></svg>
+        </button>
+        <button type="button" class="tool" data-tool="fill" aria-pressed="false" aria-label="채우기 (F)" title="채우기 (F)">
+          <svg class="ico-svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 11l6-6 7 7-6 6z M19 15c1 1.6 1.5 2.6 1.5 3.3a1.5 1.5 0 0 1-3 0c0-.7.5-1.7 1.5-3.3z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>
+        </button>
+        <button type="button" class="tool" data-tool="picker" aria-pressed="false" aria-label="스포이트 (I)" title="스포이트 (I)">
+          <svg class="ico-svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 6l4 4 M16 4l4 4-3 3-4-4z M13 9l-8 8v2h2l8-8" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/></svg>
+        </button>
+      </div>
+      <div class="tool-group" role="group" aria-label="편집">
+        <button type="button" class="tool" id="undo" aria-label="실행 취소 (Ctrl+Z)" title="실행 취소 (Ctrl+Z)" disabled>
+          <span class="ico" aria-hidden="true">↶</span>
+        </button>
+        <button type="button" class="tool" id="redo" aria-label="다시 실행 (Ctrl+Shift+Z)" title="다시 실행 (Ctrl+Shift+Z)" disabled>
+          <span class="ico" aria-hidden="true">↷</span>
+        </button>
+        <button type="button" class="tool" id="grid-toggle" aria-pressed="true" aria-label="격자선 표시 (G)" title="격자선 표시 (G)">
+          <span class="ico" aria-hidden="true">#</span>
+        </button>
+        <button type="button" class="tool" id="clear" aria-label="전체 지우기" title="전체 지우기">
+          <svg class="ico-svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h14 M10 7V4h4v3 M7 7l1 13h8l1-13" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/></svg>
+        </button>
+      </div>
+    </div>
+
+    <div class="workspace">
+      <main class="canvas-wrap">
+        <canvas id="grid" class="grid" tabindex="0" role="application"
+          aria-label="그림 격자 16×16, 방향키로 이동, 스페이스로 칠하기"></canvas>
+      </main>
+
+      <div class="side">
+        <section class="panel palette" aria-labelledby="palette-title">
+          <h2 id="palette-title" class="visually-hidden">팔레트</h2>
+          <div class="current">
+            <span class="current-swatch" id="current-swatch" aria-hidden="true"></span>
+            <span class="current-hex" id="current-hex">#000000</span>
+            <label class="custom-color" title="다른 색 고르기">
+              <span aria-hidden="true">🎨</span> 다른 색
+              <input type="color" id="custom-color" value="#000000" aria-label="사용자 지정 색">
+            </label>
+          </div>
+          <div class="swatches" id="swatches" role="radiogroup" aria-label="기본 색"></div>
+        </section>
+
+        <section class="panel export" aria-labelledby="export-title">
+          <h2 id="export-title" class="visually-hidden">PNG 저장</h2>
+          <div class="export-row">
+            <label class="field">크기
+              <select id="scale">
+                <option value="1">1× (16px)</option>
+                <option value="8">8× (128px)</option>
+                <option value="16" selected>16× (256px)</option>
+                <option value="32">32× (512px)</option>
+              </select>
+            </label>
+            <label class="field">배경
+              <select id="bg">
+                <option value="transparent" selected>투명</option>
+                <option value="white">흰색</option>
+              </select>
+            </label>
+            <button type="button" class="btn-primary" id="save-png">PNG 저장</button>
+          </div>
+          <p class="hint" id="open-tab-hint" hidden>
+            <a class="open-tab" id="open-tab" href="index.html" target="_blank" rel="noopener"
+              title="자동 저장 덕분에 새 탭에서도 같은 그림이 열려요">새 탭에서 열기 ↗</a>
+            <span class="hint-text">같은 그림이 그대로 열려요</span>
+          </p>
+        </section>
+      </div>
+    </div>
+
+    <p class="status" id="status" aria-live="polite"></p>
+    <p class="status-link" id="status-link" hidden>
+      다운로드가 안 되면 <a id="blob-link" href="#" target="_blank" rel="noopener">이미지 새 탭으로 보기</a>
+    </p>
+    <p class="visually-hidden" id="cursor-live" aria-live="polite"></p>
+  </div>
+
+  <dialog id="confirm-dialog" class="dialog" aria-labelledby="confirm-title">
+    <form method="dialog">
+      <p id="confirm-title" class="dialog-text">그림을 모두 지울까요?<br><small>실행 취소로 되돌릴 수 있어요.</small></p>
+      <div class="dialog-actions">
+        <button type="submit" value="cancel" class="btn">취소</button>
+        <button type="submit" value="ok" class="btn-primary">모두 지우기</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script type="module" src="main.js"></script>
+</body>
+</html>
